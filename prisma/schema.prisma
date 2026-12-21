@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+enum SessionStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  COMPLETED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  PENDING
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  NOT_MARKED
+  PRESENT
+  ABSENT
+}
+
+enum PaymentMethod {
+  MONCASH
+  NATCASH
+  BANK_TRANSFER
+}
+
+enum RegistrationPaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  reviewedPayments Payment[] @relation("PaymentReviewedBy")
+}
+
+model Seminar {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  category    String?
+  description String   @db.Text
+  imageUrl    String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions SeminarSession[]
+}
+
+model SeminarSession {
+  id        String  @id @default(cuid())
+  seminarId String
+  seminar   Seminar @relation(fields: [seminarId], references: [id], onDelete: Restrict)
+
+  title                String?
+  startsAt             DateTime
+  endsAt               DateTime?
+  location             String
+  address              String?
+  price                Decimal       @default(0) @db.Decimal(10, 2)
+  currency             String        @default("HTG")
+  capacity             Int?
+  registrationDeadline DateTime?
+  registrationOpen     Boolean       @default(true)
+  isActive             Boolean       @default(false)
+  status               SessionStatus @default(DRAFT)
+  posterUrl            String?
+
+  // Configuration MonCash
+  monCashEnabled     Boolean @default(false)
+  monCashNumber      String?
+  monCashAccountName String?
+
+  // Configuration NatCash
+  natCashEnabled     Boolean @default(false)
+  natCashNumber      String?
+  natCashAccountName String?
+
+  // Configuration virement bancaire
+  bankTransferEnabled Boolean @default(false)
+  bankName            String?
+  bankAccountName     String?
+  bankAccountNumber   String?
+  bankBranch          String?
+  bankInstructions    String? @db.Text
+
+  registrations Registration[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([seminarId])
+  @@index([isActive, status])
+  @@index([startsAt])
+}
+
+model Registration {
+  id        String         @id @default(cuid())
+  code      String         @unique
+  sessionId String
+  session   SeminarSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  fullName     String
+  phone        String
+  email        String?
+  organization String?
+  profession   String?
+  notes        String? @db.Text
+
+  status      RegistrationStatus @default(CONFIRMED)
+  attendance  AttendanceStatus   @default(NOT_MARKED)
+  checkedInAt DateTime?
+
+  // Statut financier indépendant du statut d'inscription
+  paymentStatus RegistrationPaymentStatus @default(UNPAID)
+
+  // Snapshot des informations au moment de l'inscription
+  seminarTitleSnapshot String
+  sessionDateSnapshot  DateTime
+  locationSnapshot     String
+  priceSnapshot        Decimal  @db.Decimal(10, 2)
+
+  payments Payment[]
+
+  registeredAt DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([sessionId, phone])
+  @@index([sessionId, registeredAt])
+  @@index([fullName])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+model Payment {
+  id String @id @default(cuid())
+
+  registrationId String
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+
+  method   PaymentMethod
+  amount   Decimal       @db.Decimal(10, 2)
+  currency String        @default("HTG")
+
+  // Informations fournies par le participant
+  payerName            String?
+  payerPhone           String?
+  transactionReference String?
+  notes                String? @db.Text
+
+  status PaymentStatus @default(PENDING)
+
+  // Vérification par l'administration
+  reviewedById    String?
+  reviewedBy      AdminUser? @relation("PaymentReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  rejectionReason String?    @db.Text
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([registrationId, submittedAt])
+  @@index([status, submittedAt])
+  @@index([method])
+  @@index([reviewedById])
+}
