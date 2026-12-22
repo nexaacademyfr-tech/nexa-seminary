@@ -18,25 +18,56 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#102B5C",
+          background: "#075B48",
           borderRadius: "36px",
-          color: "white",
-          fontSize: 110,
-          fontWeight: 800,
           position: "relative",
         }}
       >
-        N
         <div
           style={{
-            position: "absolute",
-            bottom: 35,
-            width: 85,
-            height: 7,
-            background: "#D9A441",
-            borderRadius: 10,
+            width: "82%",
+            height: "82%",
+            background: "#F4F0E5",
+            borderRadius: "30px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "relative",
           }}
-        />
+        >
+          <span
+            style={{
+              color: "#263D35",
+              fontSize: 105,
+              fontWeight: 800,
+            }}
+          >
+            N
+          </span>
+
+          <div
+            style={{
+              position: "absolute",
+              bottom: 32,
+              width: 65,
+              height: 5,
+              background: "#BD8055",
+              borderRadius: 10,
+            }}
+          />
+
+          <span
+            style={{
+              position: "absolute",
+              bottom: 12,
+              color: "#075B48",
+              fontSize: 10,
+              fontWeight: 800,
+            }}
+          >
+            NEXA SEMINARY
+          </span>
+        </div>
       </div>
     ),
     size
