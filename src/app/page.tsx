@@ -1,5 +1,7 @@
+
 import Link from "next/link";
 import { prisma } from "../../lib/prisma";
+
 export const dynamic = "force-dynamic";
 
 const features = [
@@ -96,8 +98,8 @@ export default async function Home() {
     <main className="min-h-screen bg-[#F4F0E5] text-[#263D35]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#075B48]/10 bg-[#F4F0E5]/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-5 py-3 lg:px-8">
+          <Link href="/" className="flex shrink-0 items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#075B48] text-xl font-black text-[#F4F0E5]">
               N
             </div>
@@ -126,12 +128,21 @@ export default async function Home() {
             </a>
           </nav>
 
-          <Link
-            href={canRegister ? "/inscription" : "#seminaires"}
-            className="rounded-lg bg-[#075B48] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#075B48]/15 transition hover:bg-[#064A3B]"
-          >
-            Participer
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/admin/login"
+              className="rounded-lg border border-[#075B48]/20 px-3 py-3 text-xs font-bold text-[#075B48] transition hover:bg-[#075B48]/10 sm:px-4 sm:text-sm"
+            >
+              Connexion Admin
+            </Link>
+
+            <Link
+              href={canRegister ? "/inscription" : "#seminaires"}
+              className="rounded-lg bg-[#075B48] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-[#075B48]/15 transition hover:bg-[#064A3B] sm:px-5 sm:text-sm"
+            >
+              Participer
+            </Link>
+          </div>
         </div>
       </header>
 
