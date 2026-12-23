@@ -128,14 +128,7 @@ export default async function Home() {
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/admin/login"
-              className="rounded-lg border border-[#075B48]/20 px-3 py-3 text-xs font-bold text-[#075B48] transition hover:bg-[#075B48]/10 sm:px-4 sm:text-sm"
-            >
-              Connexion Admin
-            </Link>
-
+          <div className="flex shrink-0 items-center">
             <Link
               href={canRegister ? "/inscription" : "#seminaires"}
               className="rounded-lg bg-[#075B48] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-[#075B48]/15 transition hover:bg-[#064A3B] sm:px-5 sm:text-sm"
