@@ -1,6 +1,6 @@
+
 import Link from "next/link";
 import { prisma } from "../../lib/prisma";
-export const dynamic = "force-dynamic";
 
 const features = [
   {
@@ -130,7 +130,7 @@ export default async function Home() {
             href={canRegister ? "/inscription" : "#seminaires"}
             className="rounded-lg bg-[#075B48] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#075B48]/15 transition hover:bg-[#064A3B]"
           >
-            Participer
+            Inscrit
           </Link>
         </div>
       </header>
@@ -362,6 +362,18 @@ export default async function Home() {
                           {activeSession.address}
                         </p>
                       )}
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-semibold text-[#718078]">
+                        Inscription
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[#263D35]">
+                        {formatPrice(
+                          Number(activeSession.registrationPrice),
+                          activeSession.currency
+                        )}
+                      </p>
                     </div>
 
                     <div>

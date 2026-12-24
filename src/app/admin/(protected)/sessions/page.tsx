@@ -21,6 +21,7 @@ type SessionItem = {
   endsAt: Date | null;
   location: string;
   address: string | null;
+  registrationPrice: { toString(): string };
   price: { toString(): string };
   capacity: number | null;
   registrationDeadline: Date | null;
@@ -147,14 +148,27 @@ function SessionFields({
         </label>
 
         <label className="text-sm font-semibold text-[#263D35]">
-          Prix (HTG) *
+          Prix d'inscription (HTG) *
+          <input
+            type="number"
+            name="registrationPrice"
+            min="0"
+            step="0.01"
+            required
+            defaultValue={session?.registrationPrice?.toString() ?? "0"}
+            className="mt-2 w-full rounded-xl border border-[#e5dfd0] px-4 py-3 font-normal"
+          />
+        </label>
+
+        <label className="text-sm font-semibold text-[#263D35]">
+          Participation (HTG) *
           <input
             type="number"
             name="price"
             min="0"
             step="0.01"
             required
-            defaultValue={session?.price.toString() ?? "0"}
+            defaultValue={session?.price?.toString() ?? "0"}
             className="mt-2 w-full rounded-xl border border-[#e5dfd0] px-4 py-3 font-normal"
           />
         </label>
@@ -413,10 +427,12 @@ export default async function SessionsPage({
   };
 
   const errorMessages: Record<string, string> = {
-    invalid: "Vérifiez les informations saisies. Certaines valeurs sont invalides ou des informations de paiement sont manquantes.",
+    invalid:
+      "Vérifiez les informations saisies. Certaines valeurs sont invalides ou des informations de paiement sont manquantes.",
     seminar: "Le séminaire sélectionné est introuvable ou archivé.",
     notfound: "Cette session est introuvable.",
-    cannotactivate: "Seule une session ouverte liée à un séminaire disponible peut être activée.",
+    cannotactivate:
+      "Seule une session ouverte liée à un séminaire disponible peut être activée.",
   };
 
   return (
@@ -478,7 +494,9 @@ export default async function SessionsPage({
             </p>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-[#718078]">Session active publique</p>
+            <p className="text-sm text-[#718078]">
+              Session active publique
+            </p>
             <p className="mt-2 text-3xl font-bold text-[#BD8055]">
               {activeCount}
             </p>
@@ -575,7 +593,18 @@ export default async function SessionsPage({
 
                   <div className="mt-5 grid gap-3 text-sm text-[#718078] sm:grid-cols-3">
                     <p>
-                      <strong className="text-[#263D35]">Prix :</strong>{" "}
+                      <strong className="text-[#263D35]">
+                        Inscription :
+                      </strong>{" "}
+                      {Number(session.registrationPrice).toLocaleString(
+                        "fr-FR"
+                      )}{" "}
+                      HTG
+                    </p>
+                    <p>
+                      <strong className="text-[#263D35]">
+                        Participation :
+                      </strong>{" "}
                       {Number(session.price).toLocaleString("fr-FR")} HTG
                     </p>
                     <p>

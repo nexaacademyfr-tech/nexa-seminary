@@ -19,7 +19,6 @@ function parseHaitiDate(value: FormDataEntryValue | null) {
 
   if (!raw) return null;
 
-  // Lè lokal Ayiti (UTC-5).
   const date = new Date(`${raw}:00-05:00`);
 
   return Number.isNaN(date.getTime()) ? null : date;
@@ -36,32 +35,33 @@ function getSessionData(formData: FormData) {
 
   const location = String(formData.get("location") ?? "").trim();
   const address = String(formData.get("address") ?? "").trim();
+
+  // Pri enskripsyon an: se li sèlman patisipan an peye lè l ap enskri.
+  const registrationPrice = Number(
+    formData.get("registrationPrice") ?? 0
+  );
+
+  // Pri patisipasyon an: li rete separe ak frè enskripsyon an.
   const price = Number(formData.get("price") ?? 0);
+
   const capacityRaw = String(formData.get("capacity") ?? "").trim();
   const capacity = capacityRaw ? Number(capacityRaw) : null;
   const posterUrl = String(formData.get("posterUrl") ?? "").trim();
   const status = String(formData.get("status") ?? "DRAFT");
   const registrationOpen = formData.get("registrationOpen") === "on";
 
-  // MonCash
   const monCashEnabled = formData.get("monCashEnabled") === "on";
-  const monCashNumber = String(
-    formData.get("monCashNumber") ?? ""
-  ).trim();
+  const monCashNumber = String(formData.get("monCashNumber") ?? "").trim();
   const monCashAccountName = String(
     formData.get("monCashAccountName") ?? ""
   ).trim();
 
-  // NatCash
   const natCashEnabled = formData.get("natCashEnabled") === "on";
-  const natCashNumber = String(
-    formData.get("natCashNumber") ?? ""
-  ).trim();
+  const natCashNumber = String(formData.get("natCashNumber") ?? "").trim();
   const natCashAccountName = String(
     formData.get("natCashAccountName") ?? ""
   ).trim();
 
-  // Virement bancaire
   const bankTransferEnabled =
     formData.get("bankTransferEnabled") === "on";
   const bankName = String(formData.get("bankName") ?? "").trim();
@@ -83,6 +83,8 @@ function getSessionData(formData: FormData) {
     location.length > 150 ||
     address.length > 250 ||
     title.length > 150 ||
+    !Number.isFinite(registrationPrice) ||
+    registrationPrice < 0 ||
     !Number.isFinite(price) ||
     price < 0 ||
     (capacity !== null &&
@@ -103,7 +105,6 @@ function getSessionData(formData: FormData) {
     }
   }
 
-  // Verifikasyon enfòmasyon MonCash si li aktive.
   if (
     monCashEnabled &&
     (!monCashNumber ||
@@ -114,7 +115,6 @@ function getSessionData(formData: FormData) {
     return null;
   }
 
-  // Verifikasyon enfòmasyon NatCash si li aktive.
   if (
     natCashEnabled &&
     (!natCashNumber ||
@@ -125,7 +125,6 @@ function getSessionData(formData: FormData) {
     return null;
   }
 
-  // Verifikasyon enfòmasyon bankè si virement aktive.
   if (
     bankTransferEnabled &&
     (!bankName ||
@@ -148,7 +147,10 @@ function getSessionData(formData: FormData) {
     registrationDeadline,
     location,
     address: address || null,
+
+    registrationPrice,
     price,
+
     capacity,
     posterUrl: posterUrl || null,
     status: status as
@@ -161,24 +163,16 @@ function getSessionData(formData: FormData) {
 
     monCashEnabled,
     monCashNumber: monCashEnabled ? monCashNumber : null,
-    monCashAccountName: monCashEnabled
-      ? monCashAccountName
-      : null,
+    monCashAccountName: monCashEnabled ? monCashAccountName : null,
 
     natCashEnabled,
     natCashNumber: natCashEnabled ? natCashNumber : null,
-    natCashAccountName: natCashEnabled
-      ? natCashAccountName
-      : null,
+    natCashAccountName: natCashEnabled ? natCashAccountName : null,
 
     bankTransferEnabled,
     bankName: bankTransferEnabled ? bankName : null,
-    bankAccountName: bankTransferEnabled
-      ? bankAccountName
-      : null,
-    bankAccountNumber: bankTransferEnabled
-      ? bankAccountNumber
-      : null,
+    bankAccountName: bankTransferEnabled ? bankAccountName : null,
+    bankAccountNumber: bankTransferEnabled ? bankAccountNumber : null,
     bankBranch: bankTransferEnabled ? bankBranch || null : null,
     bankInstructions: bankTransferEnabled
       ? bankInstructions || null
@@ -208,9 +202,7 @@ export async function createSession(formData: FormData) {
     redirect("/admin/sessions?error=seminar");
   }
 
-  await prisma.seminarSession.create({
-    data,
-  });
+  await prisma.seminarSession.create({ data });
 
   refreshPages();
   redirect("/admin/sessions?success=created");
@@ -269,7 +261,6 @@ export async function activateSession(formData: FormData) {
 
   await prisma.$transaction(
     async (tx) => {
-      // Dezaktive ansyen sesyon anvan nou aktive nouvo a.
       await tx.seminarSession.updateMany({
         where: { isActive: true },
         data: { isActive: false },

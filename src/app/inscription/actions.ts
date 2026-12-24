@@ -132,7 +132,8 @@ export async function registerParticipant(formData: FormData) {
           }
         }
 
-        const isPaid = Number(session.price) > 0;
+        // Se frè enskripsyon an sèlman ki mande peman.
+        const isPaid = Number(session.registrationPrice) > 0;
 
         let paymentData: {
           method: "MONCASH" | "NATCASH" | "BANK_TRANSFER";
@@ -142,7 +143,11 @@ export async function registerParticipant(formData: FormData) {
         } | null = null;
 
         if (isPaid) {
-          if (!["MONCASH", "NATCASH", "BANK_TRANSFER"].includes(paymentMethod)) {
+          if (
+            !["MONCASH", "NATCASH", "BANK_TRANSFER"].includes(
+              paymentMethod
+            )
+          ) {
             throw new Error("INVALID_PAYMENT_METHOD");
           }
 
@@ -230,6 +235,8 @@ export async function registerParticipant(formData: FormData) {
               session.title || session.seminar.title,
             sessionDateSnapshot: session.startsAt,
             locationSnapshot: session.location,
+
+            // Snapshot sa a konsève pri patisipasyon an.
             priceSnapshot: session.price,
           },
           select: {
@@ -243,7 +250,10 @@ export async function registerParticipant(formData: FormData) {
             data: {
               registrationId: createdRegistration.id,
               method: paymentData.method,
-              amount: session.price,
+
+              // Peman an baze sèlman sou pri enskripsyon an.
+              amount: session.registrationPrice,
+
               currency: "HTG",
               payerName: paymentData.payerName,
               payerPhone: paymentData.payerPhone,

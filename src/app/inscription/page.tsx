@@ -109,8 +109,9 @@ export default async function RegistrationPage({
       ]
     : [];
 
+  // Se pri enskripsyon an sèlman ki detèmine si peman nesesè.
   const isPaidSession = session
-    ? Number(session.price) > 0
+    ? Number(session.registrationPrice) > 0
     : false;
 
   return (
@@ -223,7 +224,21 @@ export default async function RegistrationPage({
                 </div>
 
                 <div>
-                  <p className="text-[#718078]">Frais de participation</p>
+                  <p className="text-[#718078]">
+                    Frais d'inscription
+                  </p>
+                  <p className="mt-1 font-semibold text-[#263D35]">
+                    {Number(session.registrationPrice).toLocaleString(
+                      "fr-FR"
+                    )}{" "}
+                    HTG
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-[#718078]">
+                    Frais de participation
+                  </p>
                   <p className="mt-1 font-semibold text-[#263D35]">
                     {Number(session.price).toLocaleString("fr-FR")} HTG
                   </p>

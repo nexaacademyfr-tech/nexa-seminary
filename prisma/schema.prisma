@@ -89,7 +89,8 @@ model SeminarSession {
   endsAt               DateTime?
   location             String
   address              String?
-  price                Decimal       @default(0) @db.Decimal(10, 2)
+  registrationPrice Decimal @default(0) @db.Decimal(10, 2)
+  price             Decimal @default(0) @db.Decimal(10, 2)
   currency             String        @default("HTG")
   capacity             Int?
   registrationDeadline DateTime?
