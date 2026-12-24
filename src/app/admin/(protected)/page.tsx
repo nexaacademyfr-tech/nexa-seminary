@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import { getAdminSession, destroyAdminSession } from "../../../../lib/auth";
 import { prisma } from "../../../../lib/prisma";
 import { redirect } from "next/navigation";
@@ -14,6 +15,9 @@ function formatDate(date: Date) {
 function formatPrice(price: number, currency: string) {
   return `${new Intl.NumberFormat("fr-FR").format(price)} ${currency}`;
 }
+
+const cardClass =
+  "rounded-2xl border border-[#C6A747]/20 bg-[#10271E] p-6 shadow-lg shadow-black/10";
 
 export default async function AdminDashboardPage() {
   const admin = await getAdminSession();
@@ -39,28 +43,17 @@ export default async function AdminDashboardPage() {
     activeSession,
     recentRegistrations,
   ] = await Promise.all([
-    prisma.seminar.count({
-      where: { isArchived: false },
-    }),
+    prisma.seminar.count({ where: { isArchived: false } }),
     prisma.seminarSession.count(),
     prisma.seminarSession.count({
-      where: {
-        isActive: true,
-        status: "OPEN",
-      },
+      where: { isActive: true, status: "OPEN" },
     }),
     prisma.registration.count({
       where: { status: { not: "CANCELLED" } },
     }),
-    prisma.registration.count({
-      where: { status: "CONFIRMED" },
-    }),
-    prisma.registration.count({
-      where: { status: "PENDING" },
-    }),
-    prisma.registration.count({
-      where: { status: "CANCELLED" },
-    }),
+    prisma.registration.count({ where: { status: "CONFIRMED" } }),
+    prisma.registration.count({ where: { status: "PENDING" } }),
+    prisma.registration.count({ where: { status: "CANCELLED" } }),
     prisma.registration.count({
       where: {
         status: { not: "CANCELLED" },
@@ -77,24 +70,16 @@ export default async function AdminDashboardPage() {
       where: {
         isActive: true,
         status: "OPEN",
-        seminar: {
-          isArchived: false,
-        },
+        seminar: { isArchived: false },
       },
-      include: {
-        seminar: true,
-      },
+      include: { seminar: true },
     }),
     prisma.registration.findMany({
       take: 5,
-      orderBy: {
-        registeredAt: "desc",
-      },
+      orderBy: { registeredAt: "desc" },
       include: {
         session: {
-          include: {
-            seminar: true,
-          },
+          include: { seminar: true },
         },
       },
     }),
@@ -114,401 +99,464 @@ export default async function AdminDashboardPage() {
       ? Math.max(0, activeSession.capacity - activeSessionRegistrations)
       : null;
 
-  const modules = [
-    {
-      title: "Séminaires",
-      description: "Créer et gérer les thèmes de séminaires.",
-      href: "/admin/seminars",
-      available: true,
-    },
-    {
-      title: "Sessions",
-      description: "Programmer et activer les sessions publiques.",
-      href: "/admin/sessions",
-      available: true,
-    },
-    {
-      title: "Participants",
-      description: "Consulter et gérer les inscriptions.",
-      href: "/admin/participants",
-      available: true,
-    },
-    {
-      title: "Présences",
-      description: "Suivre la participation aux séminaires.",
-      href: "/admin/participants",
-      available: true,
-    },
-    {
-      title: "Statistiques",
-      description: "Consulter les données et les résultats.",
-      href: "#statistiques",
-      available: true,
-    },
-    {
-      title: "Paramètres",
-      description: "Configurer votre plateforme.",
-      available: false,
-    },
-  ];
-
   const statistics = [
     {
       label: "Séminaires",
       value: seminarsCount,
       description: "Thèmes non archivés",
+      icon: "▤",
     },
     {
       label: "Sessions",
       value: sessionsCount,
       description: `${activeSessionsCount} session(s) active(s)`,
+      icon: "◷",
     },
     {
       label: "Participants",
       value: participantsCount,
       description: "Inscriptions non annulées",
+      icon: "♙",
     },
     {
       label: "Confirmées",
       value: confirmedCount,
       description: "Inscriptions confirmées",
+      icon: "✓",
     },
     {
       label: "En attente",
       value: pendingCount,
       description: "Inscriptions à traiter",
+      icon: "◷",
     },
     {
       label: "Présents",
       value: presentCount,
       description: "Participants présents",
+      icon: "✦",
+    },
+  ];
+
+  const modules = [
+    {
+      number: "01",
+      icon: "▤",
+      title: "Séminaires",
+      description: "Créer et gérer les thèmes de séminaires.",
+      href: "/admin/seminars",
+    },
+    {
+      number: "02",
+      icon: "◷",
+      title: "Sessions",
+      description: "Programmer et activer les sessions publiques.",
+      href: "/admin/sessions",
+    },
+    {
+      number: "03",
+      icon: "♙",
+      title: "Participants",
+      description: "Consulter et gérer les inscriptions.",
+      href: "/admin/participants",
+    },
+    {
+      number: "04",
+      icon: "✓",
+      title: "Présences",
+      description: "Suivre la participation aux séminaires.",
+      href: "/admin/participants",
+    },
+    {
+      number: "05",
+      icon: "▥",
+      title: "Statistiques",
+      description: "Consulter les données et les résultats.",
+      href: "#statistiques",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-[#F4F0E5]">
-      {/* Header */}
-      <header className="border-b border-[#e5dfd0] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <div>
-            <p className="text-sm font-semibold tracking-widest text-[#BD8055]">
-              NEXA ACADEMY
+    <main className="mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10">
+
+      {/* Welcome */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#C6A747]/30 bg-gradient-to-br from-[#19352A] via-[#10271E] to-[#081B14] p-7 shadow-2xl shadow-black/20 sm:p-10">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-[#C6A747]/10" />
+        <div className="pointer-events-none absolute -right-5 -top-12 h-44 w-44 rounded-full border border-[#C6A747]/10" />
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-[0.3em] text-[#C6A747]">
+              ESPACE ADMINISTRATEUR
             </p>
-            <h1 className="text-xl font-bold text-[#075B48]">
-              NEXA SEMINARY
+
+            <h1 className="mt-4 font-serif text-3xl font-semibold leading-tight text-[#F2EBD8] sm:text-4xl">
+              Bienvenue, {admin.name}
             </h1>
+
+            <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4B9]">
+              Pilotez vos séminaires, vos sessions et vos participants
+              depuis votre espace central de gestion.
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/admin/sessions"
+                className="rounded-xl bg-[#C6A747] px-5 py-3 text-sm font-bold text-[#061B14] transition hover:bg-[#D8C477]"
+              >
+                Gérer les sessions →
+              </Link>
+
+              <Link
+                href="/admin/participants"
+                className="rounded-xl border border-[#C6A747]/40 px-5 py-3 text-sm font-semibold text-[#F2EBD8] transition hover:bg-[#C6A747]/10"
+              >
+                Voir les participants
+              </Link>
+            </div>
           </div>
 
           <form action={logout}>
-            <button className="rounded-xl border border-[#075B48] px-4 py-2 text-sm font-semibold text-[#075B48] transition hover:bg-[#075B48] hover:text-white">
+            <button className="rounded-xl border border-[#C6A747]/40 px-5 py-3 text-sm font-semibold text-[#E4D9B7] transition hover:bg-[#C6A747] hover:text-[#061B14]">
               Déconnexion
             </button>
           </form>
         </div>
-      </header>
+      </section>
 
-      <div className="mx-auto max-w-7xl px-6 py-10">
-        {/* Welcome */}
-        <div>
-          <p className="text-sm font-semibold tracking-widest text-[#BD8055]">
-            ESPACE ADMINISTRATEUR
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold text-[#263D35]">
-            Bienvenue, {admin.name}
-          </h2>
-
-          <p className="mt-3 text-[#718078]">
-            Gérez vos séminaires, vos sessions et vos participants depuis cet espace.
-          </p>
+      {/* Statistics */}
+      <section id="statistiques" className="mt-10">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#C6A747]">
+              INDICATEURS CLÉS
+            </p>
+            <h2 className="mt-2 font-serif text-2xl font-semibold text-[#F2EBD8]">
+              Vue d’ensemble
+            </h2>
+            <p className="mt-2 text-sm text-[#A9B3A9]">
+              Les données de votre plateforme.
+            </p>
+          </div>
+          <span className="rounded-full border border-[#C6A747]/20 bg-[#10271E] px-4 py-2 text-xs text-[#C6A747]">
+            Données en direct
+          </span>
         </div>
 
-        {/* Statistics */}
-        <section id="statistiques" className="mt-10">
-          <div className="mb-5">
-            <h3 className="text-xl font-bold text-[#075B48]">
-              Vue d’ensemble
-            </h3>
-            <p className="mt-1 text-sm text-[#718078]">
-              Les données actualisées de votre plateforme.
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {statistics.map((item) => (
+            <article key={item.label} className={cardClass}>
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-[#A9B3A9]">
+                  {item.label}
+                </p>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C6A747]/20 bg-[#C6A747]/10 text-lg text-[#C6A747]">
+                  {item.icon}
+                </span>
+              </div>
+
+              <p className="mt-5 text-4xl font-semibold tracking-tight text-[#F2EBD8]">
+                {item.value.toLocaleString("fr-FR")}
+              </p>
+
+              <p className="mt-2 text-xs text-[#A9B3A9]">
+                {item.description}
+              </p>
+
+              <div className="mt-5 h-px bg-gradient-to-r from-[#C6A747]/40 to-transparent" />
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className={cardClass}>
+            <p className="text-sm text-[#A9B3A9]">Inscriptions annulées</p>
+            <p className="mt-3 text-3xl font-semibold text-[#D8C477]">
+              {cancelledCount.toLocaleString("fr-FR")}
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {statistics.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-[#e5dfd0] bg-white p-6 shadow-sm"
-              >
-                <p className="text-sm font-semibold text-[#718078]">
-                  {item.label}
-                </p>
-
-                <p className="mt-3 text-3xl font-black text-[#075B48]">
-                  {item.value.toLocaleString("fr-FR")}
-                </p>
-
-                <p className="mt-2 text-xs text-[#718078]">
-                  {item.description}
-                </p>
-              </div>
-            ))}
+          <div className={cardClass}>
+            <p className="text-sm text-[#A9B3A9]">Participants absents</p>
+            <p className="mt-3 text-3xl font-semibold text-[#D8C477]">
+              {absentCount.toLocaleString("fr-FR")}
+            </p>
           </div>
+        </div>
+      </section>
 
-          {/* Additional statistics */}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#e5dfd0] bg-white p-5">
-              <p className="text-sm font-semibold text-[#718078]">
-                Inscriptions annulées
-              </p>
-              <p className="mt-2 text-2xl font-black text-[#BD8055]">
-                {cancelledCount.toLocaleString("fr-FR")}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#e5dfd0] bg-white p-5">
-              <p className="text-sm font-semibold text-[#718078]">
-                Participants absents
-              </p>
-              <p className="mt-2 text-2xl font-black text-[#BD8055]">
-                {absentCount.toLocaleString("fr-FR")}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Active session */}
-        <section className="mt-12">
-          <h3 className="text-xl font-bold text-[#075B48]">
+      {/* Active session */}
+      <section className="mt-12">
+        <div className="mb-5">
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#C6A747]">
+            PUBLICATION
+          </p>
+          <h2 className="mt-2 font-serif text-2xl font-semibold text-[#F2EBD8]">
             Session publique
-          </h3>
+          </h2>
+        </div>
 
-          <div className="mt-5 rounded-2xl border border-[#e5dfd0] bg-white p-6 shadow-sm">
-            {activeSession ? (
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="rounded-full bg-[#075B48]/10 px-4 py-2 text-xs font-bold text-[#075B48]">
-                    SESSION ACTIVE
-                  </span>
+        <div className="overflow-hidden rounded-3xl border border-[#C6A747]/25 bg-[#10271E] shadow-lg shadow-black/10">
+          {activeSession ? (
+            <div className="p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#C6A747]/30 bg-[#C6A747]/10 px-4 py-2 text-xs font-bold tracking-wider text-[#D8C477]">
+                  <span className="h-2 w-2 rounded-full bg-[#C6A747]" />
+                  SESSION ACTIVE
+                </span>
 
-                  <a
-                    href="/admin/sessions"
-                    className="text-sm font-semibold text-[#BD8055] hover:text-[#075B48]"
-                  >
-                    Gérer les sessions →
-                  </a>
-                </div>
-
-                <h4 className="mt-5 text-2xl font-bold text-[#263D35]">
-                  {activeSession.title || activeSession.seminar.title}
-                </h4>
-
-                <p className="mt-2 text-sm text-[#718078]">
-                  {activeSession.seminar.title}
-                </p>
-
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  <div>
-                    <p className="text-xs text-[#718078]">Date</p>
-                    <p className="mt-1 font-bold text-[#263D35]">
-                      {formatDate(activeSession.startsAt)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-[#718078]">Lieu</p>
-                    <p className="mt-1 font-bold text-[#263D35]">
-                      {activeSession.location}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-[#718078]">
-                      Participation
-                    </p>
-                    <p className="mt-1 font-bold text-[#263D35]">
-                      {formatPrice(
-                        Number(activeSession.price),
-                        activeSession.currency
-                      )}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-[#718078]">
-                      Participants inscrits
-                    </p>
-                    <p className="mt-1 font-bold text-[#263D35]">
-                      {activeSessionRegistrations}
-                    </p>
-                  </div>
-                </div>
-
-                {remainingPlaces !== null && activeSession.capacity !== null && (
-  <div className="mt-6 border-t border-[#e5dfd0] pt-5">
-    <div className="flex items-center justify-between text-sm">
-      <span className="font-semibold text-[#52665C]">
-        Places disponibles
-      </span>
-      <span className="font-bold text-[#075B48]">
-        {remainingPlaces} / {activeSession.capacity}
-      </span>
-    </div>
-
-    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e5dfd0]">
-      <div
-        className="h-full rounded-full bg-[#075B48]"
-        style={{
-          width: `${
-            activeSession.capacity > 0
-              ? Math.min(
-                  100,
-                  (activeSessionRegistrations / activeSession.capacity) * 100
-                )
-              : 100
-          }%`,
-        }}
-      />
-    </div>
-  </div>
-)}
-              </div>
-            ) : (
-              <div className="py-5 text-center">
-                <h4 className="text-lg font-bold text-[#263D35]">
-                  Aucune session active
-                </h4>
-                <p className="mt-2 text-sm text-[#718078]">
-                  Activez une session pour la rendre visible sur le site public.
-                </p>
-                <a
+                <Link
                   href="/admin/sessions"
-                  className="mt-5 inline-flex rounded-xl bg-[#075B48] px-5 py-3 text-sm font-bold text-white hover:bg-[#064A3B]"
+                  className="text-sm font-semibold text-[#C6A747] hover:text-[#F2EBD8]"
                 >
                   Gérer les sessions →
-                </a>
+                </Link>
               </div>
-            )}
-          </div>
-        </section>
 
-        {/* Recent registrations */}
-        <section className="mt-12">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-xl font-bold text-[#075B48]">
-                Inscriptions récentes
+              <h3 className="mt-6 font-serif text-2xl font-semibold text-[#F2EBD8] sm:text-3xl">
+                {activeSession.title || activeSession.seminar.title}
               </h3>
-              <p className="mt-1 text-sm text-[#718078]">
-                Les cinq dernières inscriptions enregistrées.
+
+              <p className="mt-2 text-sm text-[#A9B3A9]">
+                {activeSession.seminar.title}
               </p>
-            </div>
 
-            <a
-              href="/admin/participants"
-              className="text-sm font-semibold text-[#BD8055] hover:text-[#075B48]"
-            >
-              Voir tous les participants →
-            </a>
-          </div>
+              <div className="mt-8 grid gap-6 border-t border-[#C6A747]/15 pt-7 sm:grid-cols-2 xl:grid-cols-4">
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-[#A9B3A9]">
+                    Date
+                  </p>
+                  <p className="mt-2 font-semibold text-[#F2EBD8]">
+                    {formatDate(activeSession.startsAt)}
+                  </p>
+                </div>
 
-          <div className="mt-5 overflow-hidden rounded-2xl border border-[#e5dfd0] bg-white shadow-sm">
-            {recentRegistrations.length > 0 ? (
-              <div className="divide-y divide-[#e5dfd0]">
-                {recentRegistrations.map((registration) => (
-                  <div
-                    key={registration.id}
-                    className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <p className="font-bold text-[#263D35]">
-                        {registration.fullName}
-                      </p>
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-[#A9B3A9]">
+                    Lieu
+                  </p>
+                  <p className="mt-2 font-semibold text-[#F2EBD8]">
+                    {activeSession.location}
+                  </p>
+                </div>
 
-                      <p className="mt-1 text-xs text-[#718078]">
-                        {registration.code} · {registration.phone}
-                      </p>
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-[#A9B3A9]">
+                    Participation
+                  </p>
+                  <p className="mt-2 font-semibold text-[#D8C477]">
+                    {formatPrice(
+                      Number(activeSession.price),
+                      activeSession.currency
+                    )}
+                  </p>
+                </div>
 
-                      <p className="mt-1 text-xs text-[#718078]">
-                        {registration.session.title ||
-                          registration.session.seminar.title}
-                      </p>
-                    </div>
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-[#A9B3A9]">
+                    Participants inscrits
+                  </p>
+                  <p className="mt-2 font-semibold text-[#F2EBD8]">
+                    {activeSessionRegistrations}
+                  </p>
+                </div>
+              </div>
 
-                    <div className="sm:text-right">
-                      <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-                          registration.status === "CONFIRMED"
-                            ? "bg-[#075B48]/10 text-[#075B48]"
-                            : registration.status === "PENDING"
-                              ? "bg-[#BD8055]/15 text-[#8D573A]"
-                              : "bg-gray-100 text-gray-600"
-                        }`}
-                      >
-                        {registration.status === "CONFIRMED"
-                          ? "Confirmée"
-                          : registration.status === "PENDING"
-                            ? "En attente"
-                            : "Annulée"}
-                      </span>
-
-                      <p className="mt-2 text-xs text-[#718078]">
-                        {formatDate(registration.registeredAt)}
-                      </p>
-                    </div>
+              {remainingPlaces !== null && activeSession.capacity !== null && (
+                <div className="mt-8 border-t border-[#C6A747]/15 pt-6">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium text-[#A9B3A9]">
+                      Places disponibles
+                    </span>
+                    <span className="font-bold text-[#D8C477]">
+                      {remainingPlaces} / {activeSession.capacity}
+                    </span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-8 text-center text-sm text-[#718078]">
-                Aucune inscription enregistrée pour le moment.
-              </div>
-            )}
+
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#24382D]">
+                    <div
+                      className="h-full rounded-full bg-[#C6A747] transition-all"
+                      style={{
+                        width: `${
+                          activeSession.capacity > 0
+                            ? Math.min(
+                                100,
+                                (activeSessionRegistrations /
+                                  activeSession.capacity) *
+                                  100
+                              )
+                            : 100
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="px-6 py-12 text-center sm:px-10">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#C6A747]/25 bg-[#C6A747]/10 text-2xl text-[#C6A747]">
+                ◷
+              </span>
+              <h3 className="mt-5 font-serif text-xl font-semibold text-[#F2EBD8]">
+                Aucune session active
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#A9B3A9]">
+                Activez une session pour la rendre visible sur le site public.
+              </p>
+              <Link
+                href="/admin/sessions"
+                className="mt-6 inline-flex rounded-xl bg-[#C6A747] px-5 py-3 text-sm font-bold text-[#061B14] hover:bg-[#D8C477]"
+              >
+                Gérer les sessions →
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Recent registrations */}
+      <section className="mt-12">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#C6A747]">
+              ACTIVITÉ RÉCENTE
+            </p>
+            <h2 className="mt-2 font-serif text-2xl font-semibold text-[#F2EBD8]">
+              Inscriptions récentes
+            </h2>
+            <p className="mt-2 text-sm text-[#A9B3A9]">
+              Les cinq dernières inscriptions enregistrées.
+            </p>
           </div>
-        </section>
 
-        {/* Modules */}
-        <section className="mt-14">
-          <h3 className="text-xl font-bold text-[#075B48]">
+          <Link
+            href="/admin/participants"
+            className="text-sm font-semibold text-[#C6A747] hover:text-[#F2EBD8]"
+          >
+            Tous les participants →
+          </Link>
+        </div>
+
+        <div className="mt-5 overflow-hidden rounded-2xl border border-[#C6A747]/20 bg-[#10271E]">
+          {recentRegistrations.length > 0 ? (
+            <div className="divide-y divide-[#C6A747]/10">
+              {recentRegistrations.map((registration) => (
+                <div
+                  key={registration.id}
+                  className="flex flex-col justify-between gap-4 p-5 transition hover:bg-[#19352A]/50 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#F2EBD8]">
+                      {registration.fullName}
+                    </p>
+                    <p className="mt-1 text-xs text-[#A9B3A9]">
+                      {registration.code} · {registration.phone}
+                    </p>
+                    <p className="mt-2 text-xs text-[#C6A747]">
+                      {registration.session.title ||
+                        registration.session.seminar.title}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end">
+                    <span
+                      className={`inline-flex rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                        registration.status === "CONFIRMED"
+                          ? "border-[#C6A747]/30 bg-[#C6A747]/10 text-[#D8C477]"
+                          : registration.status === "PENDING"
+                            ? "border-orange-300/20 bg-orange-300/10 text-orange-200"
+                            : "border-white/10 bg-white/5 text-[#A9B3A9]"
+                      }`}
+                    >
+                      {registration.status === "CONFIRMED"
+                        ? "Confirmée"
+                        : registration.status === "PENDING"
+                          ? "En attente"
+                          : "Annulée"}
+                    </span>
+
+                    <p className="text-xs text-[#A9B3A9]">
+                      {formatDate(registration.registeredAt)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-8 text-center text-sm text-[#A9B3A9]">
+              Aucune inscription enregistrée pour le moment.
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Modules */}
+      <section className="mt-12 pb-8">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#C6A747]">
+            ESPACES DE TRAVAIL
+          </p>
+          <h2 className="mt-2 font-serif text-2xl font-semibold text-[#F2EBD8]">
             Modules de gestion
-          </h3>
-
-          <p className="mt-1 text-sm text-[#718078]">
+          </h2>
+          <p className="mt-2 text-sm text-[#A9B3A9]">
             Accédez aux différents espaces de gestion de NEXA SEMINARY.
           </p>
+        </div>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {modules.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-[#e5dfd0] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-              >
-                <h4 className="text-lg font-bold text-[#075B48]">
-                  {item.title}
-                </h4>
-
-                <p className="mt-2 text-sm text-[#718078]">
-                  {item.description}
-                </p>
-
-                {item.available && item.href ? (
-                  <a
-                    href={item.href}
-                    className="mt-5 inline-flex items-center gap-2 font-semibold text-[#BD8055] hover:text-[#075B48]"
-                  >
-                    Accéder au module
-                    <span aria-hidden="true">→</span>
-                  </a>
-                ) : (
-                  <span className="mt-5 inline-block text-xs font-semibold text-[#BD8055]">
-                    BIENTÔT DISPONIBLE
-                  </span>
-                )}
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {modules.map((item) => (
+            <Link
+              key={item.title}
+              href={item.href}
+              className="group rounded-2xl border border-[#C6A747]/20 bg-[#10271E] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#C6A747]/60 hover:bg-[#19352A] hover:shadow-xl hover:shadow-black/20"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#C6A747]/20 bg-[#C6A747]/10 text-xl text-[#C6A747]">
+                  {item.icon}
+                </span>
+                <span className="text-xs font-semibold tracking-widest text-[#C6A747]/60">
+                  {item.number}
+                </span>
               </div>
-            ))}
+
+              <h3 className="mt-6 text-lg font-semibold text-[#F2EBD8] transition group-hover:text-[#D8C477]">
+                {item.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-[#A9B3A9]">
+                {item.description}
+              </p>
+
+              <div className="mt-6 flex items-center justify-between border-t border-[#C6A747]/15 pt-4">
+                <span className="text-sm font-semibold text-[#C6A747]">
+                  Accéder au module
+                </span>
+                <span className="text-[#C6A747] transition group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </Link>
+          ))}
+
+          <div className="rounded-2xl border border-dashed border-[#C6A747]/20 bg-[#10271E]/40 p-6">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#C6A747]/15 bg-[#C6A747]/5 text-xl text-[#C6A747]/60">
+              ⚙
+            </span>
+            <h3 className="mt-6 text-lg font-semibold text-[#A9B3A9]">
+              Paramètres
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[#829187]">
+              Configuration générale de votre plateforme.
+            </p>
+            <span className="mt-6 inline-block text-xs font-semibold tracking-wider text-[#C6A747]/70">
+              BIENTÔT DISPONIBLE
+            </span>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
     </main>
   );
 }

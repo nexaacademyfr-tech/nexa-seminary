@@ -2,25 +2,29 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F4F0E5;
-  --foreground: #263D35;
+  --background: #061B14;
+  --foreground: #F2EBD8;
 
-  --emerald: #075B48;
-  --ivory: #F4F0E5;
-  --copper: #BD8055;
-  --forest: #263D35;
-  --cream: #F8F6EF;
-  --muted: #718078;
+  --deep-green: #061B14;
+  --gold: #C6A747;
+  --cream: #F2EBD8;
+  --forest: #24382D;
+  --surface: #10271E;
+  --surface-light: #19352A;
+  --muted: #A9B3A9;
+  --border: rgba(198, 167, 71, 0.24);
+  --gold-light: #D8C477;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-emerald: var(--emerald);
-  --color-ivory: var(--ivory);
-  --color-copper: var(--copper);
-  --color-forest: var(--forest);
+  --color-deep-green: var(--deep-green);
+  --color-gold: var(--gold);
   --color-cream: var(--cream);
+  --color-forest: var(--forest);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -32,21 +36,24 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--deep-green);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--deep-green);
+  color: var(--cream);
   font-family: Arial, Helvetica, sans-serif;
   margin: 0;
+  min-height: 100vh;
 }
 
 ::selection {
-  background: var(--copper);
-  color: white;
+  background: var(--gold);
+  color: var(--deep-green);
 }
 
 a {
+  color: inherit;
   text-decoration: none;
 }
 
@@ -54,3 +61,35 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  color: var(--cream);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+}
+
