@@ -2,10 +2,10 @@
 import "dotenv/config";
 import { Pool } from "pg";
 
-const OLD_HOST =
+const OLD_HOST: string =
   "ep-crimson-bread-booldc3h-pooler.c-11.us-east-2.aws.neon.tech";
 
-const NEW_HOST =
+const NEW_HOST: string =
   "ep-morning-base-bns59r12-pooler.c-10.us-east-2.aws.neon.tech";
 
 async function main() {
